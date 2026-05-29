@@ -94,18 +94,19 @@ export class DefaultActionsService implements ActionsService {
   async invoke(opts: {
     id: string;
     input?: JsonObject;
+    secrets?: JsonObject;
     credentials: BackstageCredentials;
   }) {
     const pluginId = this.pluginIdFromActionId(opts.id);
     const response = await this.makeRequest({
-      path: `/.backstage/actions/v1/actions/${encodeURIComponent(
+      path: `/.backstage/actions/v2/actions/${encodeURIComponent(
         opts.id,
       )}/invoke`,
       pluginId,
       credentials: opts.credentials,
       options: {
         method: 'POST',
-        body: JSON.stringify(opts.input),
+        body: JSON.stringify({ input: opts.input, secrets: opts.secrets }),
         headers: {
           'Content-Type': 'application/json',
         },
