@@ -23,16 +23,22 @@ import {
   TableProps,
   WarningPanel,
 } from '@backstage/core-components';
-import { configApiRef, useApi, useRouteRef } from '@backstage/core-plugin-api';
+import {
+  configApiRef,
+  useApi,
+  useApiHolder,
+  useRouteRef,
+} from '@backstage/core-plugin-api';
 import {
   useEntityList,
   useStarredEntities,
+  entityPresentationApiRef,
 } from '@backstage/plugin-catalog-react';
 import { DocsTable } from './DocsTable';
 import { OffsetPaginatedDocsTable } from './OffsetPaginatedDocsTable';
 import { CursorPaginatedDocsTable } from './CursorPaginatedDocsTable';
 import { actionFactories } from './actions';
-import { columnFactories, defaultColumns } from './columns';
+import { columnFactories } from './columns';
 import { DocsTableRow } from './types';
 import { rootDocsRouteRef } from '../../../routes';
 import { entitiesToDocsMapper } from './helpers';
@@ -61,6 +67,7 @@ export const EntityListDocsTable = (props: EntityListDocsTableProps) => {
   const [, copyToClipboard] = useCopyToClipboard();
   const getRouteToReaderPageFor = useRouteRef(rootDocsRouteRef);
   const config = useApi(configApiRef);
+  const apiHolder = useApiHolder();
 
   const title = capitalize(filters.user?.value ?? 'all');
 
@@ -76,12 +83,24 @@ export const EntityListDocsTable = (props: EntityListDocsTableProps) => {
     entities,
     getRouteToReaderPageFor,
     config,
+    apiHolder.get(entityPresentationApiRef),
   );
+
+  const tableColumns = columns || [
+    columnFactories.createTitleColumn({
+      hidden: true,
+      apis: apiHolder,
+    }),
+    columnFactories.createNameColumn({ apis: apiHolder }),
+    columnFactories.createOwnerColumn(),
+    columnFactories.createKindColumn(),
+    columnFactories.createTypeColumn(),
+  ];
 
   if (paginationMode === 'cursor') {
     return (
       <CursorPaginatedDocsTable
-        columns={columns || defaultColumns}
+        columns={tableColumns}
         isLoading={loading}
         title={title}
         actions={actions || defaultActions}
@@ -94,7 +113,7 @@ export const EntityListDocsTable = (props: EntityListDocsTableProps) => {
   } else if (paginationMode === 'offset') {
     return (
       <OffsetPaginatedDocsTable
-        columns={columns || defaultColumns}
+        columns={tableColumns}
         isLoading={loading}
         title={title}
         actions={actions || defaultActions}
@@ -121,7 +140,7 @@ export const EntityListDocsTable = (props: EntityListDocsTableProps) => {
       entities={entities}
       loading={loading}
       actions={actions || defaultActions}
-      columns={columns}
+      columns={tableColumns}
       options={options}
     />
   );
