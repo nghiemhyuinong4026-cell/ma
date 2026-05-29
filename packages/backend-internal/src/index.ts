@@ -15,3 +15,11 @@
  */
 
 export { OpaqueExtensionPointFactoryMiddleware } from './wiring';
+export { OpaqueBackendFeature } from './types';
+export type {
+  InternalBackendPluginRegistration,
+  InternalBackendModuleRegistration,
+  InternalBackendPluginRegistrationV1_1,
+  InternalBackendModuleRegistrationV1_1,
+  ExtensionPointRegistration,
+} from './types';
