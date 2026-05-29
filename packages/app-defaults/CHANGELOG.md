@@ -1,5 +1,15 @@
 # @backstage/app-defaults
 
+## 1.7.9-next.1
+
+### Patch Changes
+
+- Updated dependencies
+  - @backstage/core-components@0.18.11-next.1
+  - @backstage/core-plugin-api@1.12.7-next.0
+  - @backstage/core-app-api@1.20.2-next.0
+  - @backstage/plugin-permission-react@0.5.2-next.0
+
 ## 1.7.9-next.0
 
 ### Patch Changes
